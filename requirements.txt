@@ -1,0 +1,14 @@
+
+google-genai
+sentence-transformers
+chromadb
+langchain-text-splitters
+pydantic
+python-dotenv
+streamlit
+pandas
+numpy
+pytest
+pytest-cov
+httpx
+matplotlib
