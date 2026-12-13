@@ -1,22 +1,31 @@
+
 # Environment variables and secrets
 .env
+.env.*
+!.env.example
 
 # Python virtual environment
-.venv/
 venv/
+.venv/
 
 # Python cache
 __pycache__/
-*.pyc
+*.py[cod]
 
-# Testing
-.pytest_cache/
+# Jupyter checkpoints
+.ipynb_checkpoints/
 
-# Generated processing files
-data/processed/
+# Streamlit
+.streamlit/secrets.toml
 
-# Local ChromaDB database
-vector_store/
+# ChromaDB local database
+chroma_db/
 
-# Editor
+# Logs
+*.log
+
+# IDE and operating system
 .vscode/
+.idea/
+.DS_Store
+Thumbs.db
