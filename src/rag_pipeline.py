@@ -315,19 +315,23 @@ class CampusAssistRAG:
             )
 
         # Return answer and monitoring metrics
+        metrics = {
+            "request_id": request_id,
+            "timestamp": timestamp,
+            "query_length": query_length,
+            "retrieval_latency_ms": retrieval_latency_ms,
+            "llm_latency_ms": llm_latency_ms,
+            "latency_ms": total_latency_ms,
+            "retrieved_chunks": len(retrieved),
+            "token_usage": token_usage,
+            "estimated_cost_usd": estimated_cost,
+            "status": status
+        }
+
+        if error:
+            metrics["error"] = error
+
         return {
             **result.model_dump(),
-
-            "metrics": {
-                "request_id": request_id,
-                "timestamp": timestamp,
-                "query_length": query_length,
-                "retrieval_latency_ms": retrieval_latency_ms,
-                "llm_latency_ms": llm_latency_ms,
-                "latency_ms": total_latency_ms,
-                "retrieved_chunks": len(retrieved),
-                "token_usage": token_usage,
-                "estimated_cost_usd": estimated_cost,
-                "status": status
-            }
+            "metrics": metrics
         }
