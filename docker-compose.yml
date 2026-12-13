@@ -1,0 +1,20 @@
+
+services:
+  campusassist:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: campusassist-ai
+
+    ports:
+      - "8501:8501"
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./vector_store:/app/vector_store
+      - ./logs:/app/logs
+
+    restart: unless-stopped
