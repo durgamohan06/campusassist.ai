@@ -3,6 +3,12 @@ import streamlit as st
 
 from src.rag_pipeline import CampusAssistRAG
 
+import pandas as pd
+
+from src.monitoring import (
+    read_request_logs,
+    get_monitoring_summary
+)
 
 # --------------------------------------------------
 # 1. PAGE CONFIGURATION
@@ -352,3 +358,142 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+
+
+
+# ==========================================
+# REQUEST MONITORING DASHBOARD
+# ==========================================
+
+st.divider()
+
+st.header("Request Monitoring Dashboard")
+
+# Read monitoring information
+summary = get_monitoring_summary()
+records = read_request_logs()
+
+# First row: Request statistics
+col1, col2, col3 = st.columns(3)
+
+col1.metric(
+    "Total Requests",
+    summary["total_requests"]
+)
+
+col2.metric(
+    "Successful Requests",
+    summary["successful_requests"]
+)
+
+col3.metric(
+    "Failed Requests",
+    summary["failed_requests"]
+)
+
+# Second row: Latency statistics
+col4, col5, col6 = st.columns(3)
+
+col4.metric(
+    "Average Response Time",
+    f'{summary["average_latency_ms"]} ms'
+)
+
+col5.metric(
+    "Average Retrieval Time",
+    f'{summary["average_retrieval_latency_ms"]} ms'
+)
+
+col6.metric(
+    "Average LLM Time",
+    f'{summary["average_llm_latency_ms"]} ms'
+)
+
+# Third row: Token and cost statistics
+st.subheader("Token Usage and Estimated Cost")
+
+col7, col8, col9 = st.columns(3)
+
+col7.metric(
+    "Input Tokens",
+    summary["total_input_tokens"]
+)
+
+col8.metric(
+    "Output Tokens",
+    summary["total_output_tokens"]
+)
+
+cost = summary["total_estimated_cost_usd"]
+
+col9.metric(
+    "Estimated API Cost",
+    (
+        f"${cost:.6f}"
+        if cost is not None else "Unavailable"
+    )
+)
+
+# Request log table
+st.subheader("Request Monitoring Logs")
+
+if records:
+
+    df = pd.DataFrame(records)
+
+    display_columns = [
+        "request_id",
+        "timestamp",
+        "query_length",
+        "retrieved_chunks",
+        "retrieval_latency_ms",
+        "llm_latency_ms",
+        "total_latency_ms",
+        "status",
+        "estimated_cost_usd"
+    ]
+
+    available_columns = [
+        column for column in display_columns
+        if column in df.columns
+    ]
+
+    st.dataframe(
+        df[available_columns],
+        use_container_width=True,
+        hide_index=True
+    )
+
+    # Token usage details
+    st.subheader("Token Usage Details")
+
+    token_records = []
+
+    for record in records:
+
+        usage = record.get("token_usage") or {}
+
+        token_records.append({
+
+            "Request ID": record.get("request_id"),
+
+            "Input Tokens": usage.get("prompt_tokens"),
+
+            "Output Tokens": usage.get("response_tokens"),
+
+            "Total Tokens": usage.get("total_tokens")
+
+        })
+
+    st.dataframe(
+        pd.DataFrame(token_records),
+        use_container_width=True,
+        hide_index=True
+    )
+
+else:
+
+    st.info(
+        "No request logs available yet. "
+        "Ask a question to generate monitoring records."
+    )
