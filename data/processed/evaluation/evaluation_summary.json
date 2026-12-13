@@ -1,0 +1,22 @@
+{
+    "total_questions": 40,
+    "successful_evaluations": 13,
+    "retrieval_evaluation": {
+        "precision_at_5": 0.22285714285714286,
+        "recall_at_5": 0.9714285714285714,
+        "mrr": 1.0
+    },
+    "answer_evaluation": {
+        "answer_correctness_proxy": 0.22514968576993427,
+        "answer_relevance_proxy": 0.29599857601227714,
+        "citation_accuracy": 0.4,
+        "abstention_accuracy": 0.4,
+        "faithfulness_manual": null
+    },
+    "notes": [
+        "Correctness and relevance are token-overlap proxies.",
+        "Citation accuracy compares cited IDs with expected source IDs.",
+        "Faithfulness requires manual review of generated answers against retrieved evidence.",
+        "These results are measured outputs, not guaranteed target scores."
+    ]
+}
